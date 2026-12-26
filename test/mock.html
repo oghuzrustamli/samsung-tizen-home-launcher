@@ -1,0 +1,18 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Launcher with a fake TV</title>
+<style>body{margin:0;background:#000}iframe{border:0;width:1920px;height:1080px;display:block}</style>
+<iframe id="f"></iframe>
+<script>
+// Runs the real app files with a fake `tizen`, without Netflix permission.
+var fake = "<script>window.tizen={application:{" +
+ "getCurrentApplication:function(){return{appInfo:{id:'EvEkran001.Launcher'}}}," +
+ "getAppsInfo:function(ok){setTimeout(function(){ok([['xvvl3S1bvH.TizenBrewStandalone','TizenBrew'],['org.tizen.netflix-app','Netflix'],['org.tizen.primevideo','Prime Video'],['org.tizen.browser','Internet'],['IkWsFHtOY9.Stremio','Stremio'],['IkWsFHtOY9.StremioService','StremioService'],['9Ur5IzDKqV.TizenYouTube','YouTube'],['org.tizen.factory','factory'],['org.tizen.smarthub-reset','reset'],['com.samsung.tv.coba.source','Source'],['com.samsung.tv.coba.setting','Setting'],['com.samsung.tv.aria-video','Apple TV'],['com.samsung.tv.coba.livetv','Live'],['com.samsung.tv.coba.apps','Apps'],['com.samsung.tv.gallery','Gallery'],['AbCdEfGhIj.Example','Example app'],['org.tizen.tv-viewer','tv-viewer'],['org.tizen.menu','menu'],['com.samsung.tv.store','Apps'],['EvEkran001.Launcher','Ev']].map(function(a){return{id:a[0],name:a[1],show:true}}))},50)}," +
+ "launch:function(id,ok,no){setTimeout(function(){id==='org.tizen.netflix-app'?no({name:'SecurityError'}):ok()},100)}}};<\/script>";
+// ?t=18:20&code=61 shows another time or weather.
+var q = new URLSearchParams(location.search), hm = (q.get('t') || '').split(':');
+if (hm[1]) fake += '<script>Date.prototype.getHours=function(){return ' + +hm[0] + '};Date.prototype.getMinutes=function(){return ' + +hm[1] + '};<\/script>';
+if (q.get('code')) fake += '<script>var P=JSON.parse;JSON.parse=function(s){var j=P(s);if(j.current)j.current.weather_code=' + +q.get('code') + ';return j};<\/script>';
+// The TV gives icon files; here tiles show their first letter.
+fetch('/app/index.html').then(function(r){return r.text()}).then(function(h){
+ document.getElementById('f').srcdoc = h.replace('<head>', '<head><base href="/app/">' + fake);
+});
+</script>

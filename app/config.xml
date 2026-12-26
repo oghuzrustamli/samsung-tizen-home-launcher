@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns:tizen="http://tizen.org/ns/widgets" xmlns="http://www.w3.org/ns/widgets" id="http://local.home/TvHome" version="0.7.1" viewmodes="maximized">
+    <access origin="*" subdomains="true"></access>
+    <tizen:application id="EvEkran001.Launcher" package="EvEkran001" required_version="5.0"/>
+    <content src="index.html"/>
+    <feature name="http://tizen.org/feature/web.service"/>
+    <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
+    <icon src="icon.png"/>
+    <name>TV Home</name>
+    <tizen:metadata key="http://samsung.com/tv/metadata/allow.bgservice" value="true"/>
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+    <tizen:privilege name="http://tizen.org/privilege/application.info"/>
+    <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+    <tizen:privilege name="http://tizen.org/privilege/tv.window"/>
+    <tizen:profile name="tv-samsung"/>
+    <tizen:service id="EvEkran001.Watch" on-boot="true" auto-restart="true">
+        <tizen:content src="service.js"/>
+        <tizen:name>TvHomeWatch</tizen:name>
+        <tizen:description>Opens the launcher on Home and when the TV turns on</tizen:description>
+    </tizen:service>
+    <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="enable" encryption="disable" install-location="auto" hwkey-event="enable"/>
+</widget>

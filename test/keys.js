@@ -1,0 +1,6 @@
+// Pasted into the mock page: presses remote keys. OK is let go after `hold` ms.
+window.D = function () { return document.getElementById('f').contentDocument; };
+window.key = function (type, c) { var e = new KeyboardEvent(type, { bubbles: true, cancelable: true }); Object.defineProperty(e, 'keyCode', { get: function () { return c; } }); D().dispatchEvent(e); };
+window.rest = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+window.press = async function (keys) { var C = { L: 37, U: 38, R: 39, D: 40, O: 13, B: 10009, H: 13 }; for (var k of keys) { key('keydown', C[k]); if (k === 'H') { await rest(300); key('keydown', 13); await rest(400); } key('keyup', C[k]); await rest(30); } await rest(250); };
+window.state = function () { var n = function (id) { return [].map.call(D().querySelectorAll('#' + id + ' .name'), function (x) { return x.textContent; }).join(' | '); }; var f = D().querySelectorAll('.focus .name'); return { main: n('main'), all: n('all'), focus: f.length + ' ' + f[0].textContent, dialog: D().getElementById('dialog').className ? D().getElementById('d-head').textContent + ': ' + [].map.call(D().querySelectorAll('.line-item'), function (x) { return (x.classList.contains('on') ? '>' : '') + x.textContent; }).join(' | ') : '', toast: D().getElementById('toast').textContent, saved: localStorage.getItem('layout') }; };

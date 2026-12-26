@@ -1,0 +1,74 @@
+/* The 2020 TV runs an old Chromium: no flex gap, inset, clamp(), aspect-ratio or backdrop blur. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { font-family: "SamsungOneUI", "SamsungOne", "Helvetica Neue", Arial, sans-serif; color: #fff; background: #0b1020; }
+/* Each moving part is its own GPU layer, so a key press moves ready pictures and repaints nothing. */
+#scene, #glass, header { will-change: transform; }
+#scene, #glass { position: absolute; background-size: 1920px 1080px; background-repeat: no-repeat; }
+#scene { left: 0; top: 0; width: 1920px; height: 1080px; }
+/* The blurred copy lies exactly over the same spot of the picture. */
+#glass { left: 48px; top: 560px; width: 1824px; height: 480px; border-radius: 48px; background-position: -48px -560px; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+#glass:after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 48px; border: 2px solid rgba(255,255,255,.16); background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.02) 40%); }
+
+header { position: absolute; left: 96px; right: 96px; top: 72px; display: flex; justify-content: space-between; text-shadow: 0 2px 24px rgba(0,0,0,.35); }
+#clock { font-size: 136px; line-height: 112px; font-weight: 600; letter-spacing: -4px; margin-left: -6px; }
+#date { font-size: 34px; line-height: 44px; font-weight: 500; margin-top: 22px; }
+#weather { text-align: right; }
+#temp { font-size: 76px; line-height: 68px; font-weight: 600; letter-spacing: -2px; }
+#sky { font-size: 34px; line-height: 44px; font-weight: 500; margin-top: 12px; }
+#range { font-size: 28px; line-height: 38px; }
+
+main { position: absolute; left: 0; right: 0; top: 604px; }
+.row { white-space: nowrap; padding: 0 96px; transition: transform .24s cubic-bezier(.2,.7,.2,1); }
+#all { margin-top: 98px; }
+
+.tile { position: relative; display: inline-block; vertical-align: top; width: 268px; margin-right: 24px; will-change: transform; transition: transform .13s cubic-bezier(.2,.7,.2,1); }
+.tile:last-child { margin-right: 0; }
+/* Ring and deep shadow, drawn once and only faded in. */
+.tile:before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 151px; border-radius: 22px; box-shadow: 0 0 0 3px rgba(10,14,22,.75), 0 0 0 7px #fff, 0 26px 50px rgba(0,0,0,.5); opacity: 0; will-change: opacity; transition: opacity .1s; }
+.small .tile:before { height: 108px; border-radius: 26px; }
+.focus:before { opacity: 1; }
+.art { position: relative; height: 151px; border-radius: 22px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,.28); }
+.art svg, .art img { display: block; width: 100%; height: 100%; }
+/* Light falling on the plate from above. */
+.art:after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 46%); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.14); }
+.name { position: absolute; left: 50%; top: 100%; margin-top: 16px; transform: translateX(-50%); font-size: 27px; line-height: 34px; font-weight: 600; opacity: 0; will-change: opacity; transition: opacity .1s; }
+/* Without the hint the TV redraws the enlarged tile sharply once it stands still. */
+.focus { z-index: 2; will-change: auto; transform: translateY(-3px) scale(1.07); }
+.focus .name { opacity: 1; }
+
+.small .tile { width: 108px; margin-right: 27px; }
+.small .tile:last-child { margin-right: 0; }
+.small .art { height: 108px; border-radius: 26px; background: linear-gradient(180deg, #7d8797, #4b5464); }
+.small .art.letter { font-size: 50px; line-height: 108px; font-weight: 600; text-align: center; }
+.small .art svg.line { padding: 24px; }
+.small .focus { transform: translateY(-3px) scale(1.12); }
+.small .name { font-size: 25px; margin-top: 12px; }
+.small .tile:first-child .name { left: 0; transform: none; }
+.small .tile:last-child .name { left: auto; right: 0; transform: none; }
+
+/* An app or a sign standing among the big plates. */
+#main .art { background: linear-gradient(180deg, #333b4c, #171b26); }
+#main .art img { width: 107px; height: 107px; margin: 22px auto; border-radius: 24px; }
+#main .art svg.line { padding: 38px; }
+#main .art.letter { font-size: 72px; line-height: 151px; font-weight: 600; text-align: center; }
+.plus .art { background: rgba(255,255,255,.10) !important; box-shadow: none; }
+.plus .art svg { opacity: .85; }
+
+/* While a tile is being moved the others step back. */
+.moving .tile:not(.focus) { opacity: .45; }
+
+#dialog { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: rgba(4,7,16,.62); opacity: 0; visibility: hidden; transition: opacity .12s; }
+#dialog.show { opacity: 1; visibility: visible; }
+.sheet { position: absolute; left: 610px; top: 50%; width: 700px; transform: translateY(-50%); padding: 40px 32px 34px; border-radius: 44px; background: #1b2233; border: 2px solid rgba(255,255,255,.14); box-shadow: 0 40px 100px rgba(0,0,0,.55); }
+#d-head { display: flex; align-items: center; padding: 0 24px 26px; font-size: 40px; line-height: 50px; font-weight: 600; }
+#d-list { position: relative; max-height: 560px; overflow: hidden; }
+.line-item { display: flex; align-items: center; min-height: 92px; padding: 14px 24px; border-radius: 26px; font-size: 32px; line-height: 40px; font-weight: 500; }
+.line-item.on { background: #fff; color: #10141f; }
+.sheet .art { flex: none; width: 64px; height: 64px; border-radius: 16px; margin-right: 24px; box-shadow: none; background: linear-gradient(180deg, #7d8797, #4b5464); }
+.sheet .art svg.line { padding: 14px; }
+.sheet .art.letter { font-size: 32px; line-height: 64px; font-weight: 600; text-align: center; color: #fff; }
+#d-note { padding: 24px 24px 0; font-size: 25px; line-height: 34px; color: #b9c2d6; }
+
+#toast { position: absolute; left: 50%; top: 470px; transform: translate(-50%, 12px); padding: 18px 36px; border-radius: 36px; background: rgba(18,22,32,.92); font-size: 30px; line-height: 38px; font-weight: 500; opacity: 0; transition: opacity .2s, transform .2s; white-space: nowrap; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
