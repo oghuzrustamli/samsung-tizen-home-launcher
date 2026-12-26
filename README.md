@@ -7,9 +7,13 @@ A launcher that replaces the everyday use of Samsung's home bar on a **Samsung U
 - Big tiles, reordering, hiding, and a "+" tile, all with the normal remote
 - Clock, weather, and a background that follows the real sunrise and sunset
 
-![The launcher in the evening](docs/evening.jpg)
+![The launcher running on the TV](docs/tv.jpg)
 
-*Screenshot from the test page on a computer. On the TV, the tiles show the real icons of your apps instead of letters.*
+*A photo of our own TV. It runs our home version, in Azerbaijani and with app logos.*
+
+![The published version on a computer](docs/evening.jpg)
+
+*The version in this repository, in the test page on a computer. On a TV, tiles should show the icons of your apps instead of letters.*
 
 Several projects say that the Home button cannot be taken on Samsung TVs. On this model we found a way that needs only a normal app with a background service. How it works, and what did not work, is in **[docs/FINDINGS.md](docs/FINDINGS.md)**. That page may help you even if you never install this launcher.
 
